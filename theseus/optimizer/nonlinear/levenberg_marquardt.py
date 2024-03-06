@@ -64,6 +64,7 @@ class LevenbergMarquardt(NonlinearLeastSquares):
         rel_err_tolerance: float = 1e-8,
         max_iterations: int = 20,
         step_size: float = 1.0,
+        post_delta_fn = None,
         **kwargs,
     ):
         super().__init__(
@@ -86,6 +87,7 @@ class LevenbergMarquardt(NonlinearLeastSquares):
             self.linear_solver, _LM_ALLOWED_ADAPTIVE_DAMP_SOLVERS
         )
         self._damping: Union[float, torch.Tensor] = 0.001
+        self._post_delta_fn = post_delta_fn
 
     def reset(
         self,
@@ -130,11 +132,16 @@ class LevenbergMarquardt(NonlinearLeastSquares):
             )
         damping_eps = damping_eps if damping_eps is not None else 1e-8
 
-        return self.linear_solver.solve(
+        initial_delta = self.linear_solver.solve(
             damping=self._damping,
             ellipsoidal_damping=ellipsoidal_damping,
             damping_eps=damping_eps,
         )
+        if self._post_delta_fn is None:
+            return initial_delta
+
+        delta = self._post_delta_fn(initial_delta)
+        return delta
 
     def _complete_step(
         self,

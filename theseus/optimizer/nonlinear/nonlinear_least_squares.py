@@ -117,6 +117,7 @@ class NonlinearLeastSquares(NonlinearOptimizer, abc.ABC):
             self.linear_solver.linearization.linearize(
                 _detach_hessian=_last_implicit_diff_step,
             )
+            print(it_)
             try:
                 if _last_implicit_diff_step:
                     # The derivation for implicit differentiation states that
