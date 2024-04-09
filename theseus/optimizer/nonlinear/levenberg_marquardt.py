@@ -140,8 +140,7 @@ class LevenbergMarquardt(NonlinearLeastSquares):
         if self._post_delta_fn is None:
             return initial_delta
 
-        delta = self._post_delta_fn(initial_delta)
-        return delta
+        return initial_delta
 
     def _complete_step(
         self,

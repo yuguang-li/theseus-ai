@@ -95,6 +95,7 @@ class NonlinearLeastSquares(NonlinearOptimizer, abc.ABC):
         )
         self.ordering = self.linear_solver.linearization.ordering
         self._tmp_optim_vars = tuple(v.copy(new_name=v.name) for v in self.ordering)
+        self._delta_buffer = None
 
     # loop for the iterative optimizer
     def _optimize_loop(
@@ -134,8 +135,12 @@ class NonlinearLeastSquares(NonlinearOptimizer, abc.ABC):
                         if kwargs.get("__strict_implicit_final_gn__", False):
                             raise e
                         delta = self.compute_delta(**kwargs)
+                        self._delta_buffer = delta.clone()
+                        delta = self._post_delta_fn(delta, it_)
                 else:
                     delta = self.compute_delta(**kwargs)
+                    self._delta_buffer = delta.copy()
+                    delta = self._post_delta_fn(delta, it_)
             except RuntimeError as run_err:
                 msg = (
                     f"There was an error while running the linear optimizer. "
