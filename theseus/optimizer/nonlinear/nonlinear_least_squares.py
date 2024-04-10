@@ -139,7 +139,7 @@ class NonlinearLeastSquares(NonlinearOptimizer, abc.ABC):
                         delta = self._post_delta_fn(delta, it_)
                 else:
                     delta = self.compute_delta(**kwargs)
-                    self._delta_buffer = delta.copy()
+                    self._delta_buffer = delta.clone()
                     delta = self._post_delta_fn(delta, it_)
             except RuntimeError as run_err:
                 msg = (
