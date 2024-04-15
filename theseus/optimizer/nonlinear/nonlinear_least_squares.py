@@ -118,7 +118,7 @@ class NonlinearLeastSquares(NonlinearOptimizer, abc.ABC):
             self.linear_solver.linearization.linearize(
                 _detach_hessian=_last_implicit_diff_step,
             )
-            print(it_)
+            # print(it_)
             try:
                 if _last_implicit_diff_step:
                     # The derivation for implicit differentiation states that
@@ -131,6 +131,8 @@ class NonlinearLeastSquares(NonlinearOptimizer, abc.ABC):
                     # in the derivative if the fixed point is not accurate enough.
                     try:
                         delta = self.linear_solver.solve()
+                        self._delta_buffer = delta.clone()
+                        delta = self._post_delta_fn(delta, it_)
                     except RuntimeError as e:  # fallback to regular step if GN fails
                         if kwargs.get("__strict_implicit_final_gn__", False):
                             raise e

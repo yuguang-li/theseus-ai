@@ -28,8 +28,13 @@ class DenseLinearization(Linearization):
 
     def _linearize_jacobian_impl(self):
         err_row_idx = 0
+        # self.A = torch.zeros(
+        #     (self.objective.batch_size, self.num_rows, self.num_cols),
+        #     device=self.objective.device,
+        #     dtype=self.objective.dtype,
+        # )
         self.A = torch.zeros(
-            (self.objective.batch_size, self.num_rows, self.num_cols),
+            (self.objective.batch_size, self.num_rows, 3),
             device=self.objective.device,
             dtype=self.objective.dtype,
         )
